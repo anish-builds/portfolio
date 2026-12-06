@@ -1,0 +1,76 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #ececeb;
+  --bg-canvas-light: #f1f1f0;
+  --bg-canvas-edge: #e7e7e5;
+  --ink-primary: #0b0b0c;
+  --ink-secondary: #8e9094;
+  --ink-muted: #5a5b60;
+  --accent-blue: #1a45f5;
+  --accent-blue-bright: #2552ff;
+  --grid-line: rgba(17, 17, 20, 0.085);
+  --grid-dot: rgba(17, 17, 20, 0.35);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist-sans), "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(26, 69, 245, 0.18);
+  color: #0b0b0c;
+}
+
+.hero-bg-surface {
+  background:
+    radial-gradient(ellipse 68% 60% at 54% 38%, rgba(246, 246, 245, 0.9) 0%, rgba(236, 236, 235, 0.65) 55%, rgba(229, 229, 227, 0.95) 100%),
+    #ececeb;
+}
+
+/* Editorial Hero Headline */
+.hero-headline {
+  font-size: clamp(2.65rem, 5.25vw, 5.5rem);
+  line-height: 1.03;
+  letter-spacing: -0.042em;
+  font-weight: 700;
+}
+
+/* Subtle scroll arrow bounce */
+@keyframes gentle-bob {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+.animate-gentle-bob {
+  animation: gentle-bob 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-gentle-bob {
+    animation: none;
+  }
+}
