@@ -59,7 +59,7 @@ export const siteConfig = {
   navItems: [
     { label: "WORK", href: "#work", id: "work" },
     { label: "ABOUT", href: "#about", id: "about" },
-    { label: "PLAYGROUND", href: "#playground", id: "playground" },
+    { label: "PROJECTS", href: "#work", id: "projects" },
     { label: "CONTACT", href: "#contact", id: "contact" },
   ] as NavItem[],
   socials: [
