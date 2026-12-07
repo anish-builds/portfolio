@@ -3,11 +3,14 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { siteConfig } from "@/config/site";
+import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { EmailSpeechBubble } from "@/components/ui/EmailSpeechBubble";
 import { ADMonogram } from "./Icons";
 
 export function HeroNav() {
   const [activeId, setActiveId] = useState<string>("work");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   return (
     <header className="hero-nav order-1 relative z-40 w-full px-4 pt-4 sm:px-[4.2%] sm:pt-6 lg:px-[3.9%] lg:pt-[3.8vh]">
@@ -50,25 +53,11 @@ export function HeroNav() {
           </nav>
         </div>
 
-        {/* Right: Availability Pill + Mobile Menu Button */}
+        {/* Right: Email Speech Bubble + Mobile Menu Button */}
         <div className="flex items-center gap-2 sm:gap-3">
-          <motion.a
-            href={siteConfig.contactDestination}
-            whileHover={{ y: -1 }}
-            whileTap={{ scale: 0.985 }}
-            className="inline-flex items-center gap-2 sm:gap-2.5 rounded-full border border-black/12 bg-white/50 px-2.5 py-1 sm:px-3.5 sm:py-1.5 lg:px-4 lg:py-2 backdrop-blur-[4px] transition-colors hover:border-black/22 hover:bg-white/70"
-          >
-            <span className="h-[7.5px] w-[7.5px] sm:h-[8.5px] sm:w-[8.5px] shrink-0 rounded-full bg-[#1a46f5]" />
-            <span className="whitespace-nowrap text-[10.5px] sm:text-[11.5px] lg:text-[12.5px] font-medium tracking-[-0.01em] text-[#141416]">
-              {siteConfig.availability.text}
-            </span>
-            {siteConfig.availability.isAvailable && (
-              <span
-                className="animate-status-pulse h-[8px] w-[8px] sm:h-[9px] sm:w-[9px] shrink-0 rounded-full border-[1.4px] border-[#22c55e]/85"
-                aria-hidden="true"
-              />
-            )}
-          </motion.a>
+          <div className="hidden sm:block">
+            <EmailSpeechBubble variant="navbar" reducedMotion={reducedMotion} />
+          </div>
 
           {/* Mobile Nav Toggle */}
           <button
@@ -105,22 +94,27 @@ export function HeroNav() {
             aria-label="Mobile navigation"
             className="md:hidden absolute right-4 left-4 top-full mt-2.5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 rounded-2xl border border-black/12 bg-[#f3f3f2]/95 px-5 py-3.5 shadow-sm backdrop-blur-md"
           >
-            {siteConfig.navItems.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => {
-                  setActiveId(item.id);
-                  setMobileMenuOpen(false);
-                }}
-                className="inline-flex items-center gap-2 text-[12px] font-medium tracking-[0.045em] text-[#111114] transition-colors hover:text-[#1a46f5]"
-              >
-                {activeId === item.id && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#1a46f5]" />
-                )}
-                {item.label}
-              </a>
-            ))}
+            <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+              {siteConfig.navItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  onClick={() => {
+                    setActiveId(item.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="inline-flex items-center gap-2 text-[12px] font-medium tracking-[0.045em] text-[#111114] transition-colors hover:text-[#1a46f5]"
+                >
+                  {activeId === item.id && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#1a46f5]" />
+                  )}
+                  {item.label}
+                </a>
+              ))}
+            </div>
+            <div className="sm:hidden mt-3 flex w-full justify-start border-t border-black/10 pt-3.5 pb-1.5">
+              <EmailSpeechBubble variant="navbar" reducedMotion={reducedMotion} />
+            </div>
           </motion.nav>
         )}
       </AnimatePresence>

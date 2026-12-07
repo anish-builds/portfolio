@@ -10,6 +10,7 @@ import { WorldClockGrid } from "./WorldClockGrid";
 import { SocialLinks } from "./SocialLinks";
 import { BackToTop } from "./BackToTop";
 import { InteractiveName } from "./InteractiveName";
+import { EmailSpeechBubble } from "@/components/ui/EmailSpeechBubble";
 import { setupFooterAnimations } from "./FooterAnimations";
 
 const FooterSculpture = dynamic(
@@ -130,16 +131,19 @@ export function FooterSection({ workExitRef }: FooterSectionProps) {
           </div>
         </div>
 
-        {/* MIDDLE ROW: Social Pill Buttons (Left) + Back to Top Pill (Right) */}
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 md:mt-12 lg:mt-14">
-          <SocialLinks reducedMotion={reducedMotion} />
+        {/* MIDDLE ROW: Footer Email Speech Bubble + Social Pills (Left) & Back to Top Pill (Right) */}
+        <div className="mt-8 flex flex-col items-start justify-between gap-6 md:mt-10 lg:mt-10 lg:flex-row lg:items-end">
+          <div className="flex w-full flex-col items-start gap-6 sm:w-auto">
+            <EmailSpeechBubble variant="footer" reducedMotion={reducedMotion} />
+            <SocialLinks reducedMotion={reducedMotion} />
+          </div>
           <BackToTop reducedMotion={reducedMotion} />
         </div>
 
         {/* Visual breathing room for the floating 3D chrome ring sculpture above ANISH DAHAL */}
         <div
           aria-hidden="true"
-          className="h-24 sm:h-28 md:h-32 lg:h-36"
+          className="h-16 sm:h-20 md:h-24 lg:h-24"
         />
 
         {/* BOTTOM SIGNATURE BLOCK: Full-width Interactive "ANISH DAHAL" + Metadata Bar */}

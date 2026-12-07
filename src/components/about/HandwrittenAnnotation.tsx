@@ -38,8 +38,8 @@ export function HandwrittenAnnotation({
               '"Segoe Script", "Bradley Hand", "Brush Script MT", "Comic Sans MS", cursive',
           }}
         >
-          <span className="block pl-1">Anish Dahal,</span>
-          <span className="block -mt-0.5">if we&apos;re being formal</span>
+          <span className="about-handwriting-line block pl-1">Anish Dahal,</span>
+          <span className="about-handwriting-line block -mt-0.5">if we&apos;re being formal</span>
         </p>
 
         {/* Curved hand-drawn SVG arrow pointing toward Anish's portrait */}

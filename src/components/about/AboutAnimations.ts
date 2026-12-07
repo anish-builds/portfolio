@@ -71,17 +71,28 @@ export function setupAboutAnimations(
         },
         "-=0.5"
       )
-      // 7. Handwritten annotation fades in
+      // 7. Handwritten annotation writes itself smoothly left-to-right
       .from(
         ".about-handwriting",
         {
           opacity: 0,
-          y: 10,
-          duration: 0.5,
+          y: 8,
+          duration: 0.4,
         },
         "-=0.45"
       )
-      // 8. Hand-drawn curved arrow draws itself via stroke-dashoffset
+      .fromTo(
+        ".about-handwriting-line",
+        { clipPath: "inset(0 100% 0 0)" },
+        {
+          clipPath: "inset(0 0% 0 0)",
+          duration: 0.62,
+          stagger: 0.24,
+          ease: "power2.inOut",
+        },
+        "-=0.3"
+      )
+      // 8. Hand-drawn curved arrow draws itself after the handwritten annotation
       .fromTo(
         ".about-handwriting-arrow",
         { strokeDashoffset: 120 },
@@ -90,29 +101,29 @@ export function setupAboutAnimations(
           duration: 0.65,
           ease: "power2.inOut",
         },
-        "-=0.3"
+        "-=0.14"
       )
       .fromTo(
         ".about-handwriting-arrowhead",
         { strokeDashoffset: 45 },
         {
           strokeDashoffset: 0,
-          duration: 0.3,
+          duration: 0.28,
           ease: "power2.out",
         },
-        "-=0.12"
+        "-=0.1"
       )
-      // 9. Speech bubble enters with a crisp spring pop
+      // 9. Speech bubble reveals once portrait reaches About destination
       .from(
         ".about-speech-bubble",
         {
           opacity: 0,
-          scale: 0.82,
+          scale: 0.84,
           y: 14,
-          duration: 0.6,
-          ease: "back.out(1.75)",
+          duration: 0.56,
+          ease: "back.out(1.65)",
         },
-        "-=0.35"
+        "-=0.22"
       )
       // 10. Three principle columns reveal sequentially
       .from(

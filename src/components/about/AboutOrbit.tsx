@@ -10,6 +10,8 @@ export interface AboutPointerState {
   x: number;
   y: number;
   active: boolean;
+  /** Subtle impulse (0..1) decayed smoothly when the user interacts with the portrait or speech bubble */
+  pulse?: number;
 }
 
 interface AboutOrbitSceneProps {
@@ -189,7 +191,14 @@ function About3DElements({
     }
 
     if (markerRef.current && !reducedMotion) {
-      markerRef.current.scale.setScalar(1 + Math.sin(t * 2.2) * 0.12);
+      const pulse = ptr.pulse ?? 0;
+      if (pulse > 0.005) {
+        ptr.pulse = Math.max(0, pulse - dt * 2.4);
+      }
+      const hoverBoost = ptr.active ? 0.14 : 0;
+      markerRef.current.scale.setScalar(
+        1 + Math.sin(t * 2.2) * 0.12 + hoverBoost + pulse * 0.55
+      );
     }
 
     if (!isMobile) {

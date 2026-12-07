@@ -74,8 +74,9 @@ export const siteConfig = {
       label: "Anish Dahal on LinkedIn",
     },
   ] as SocialLink[],
-  /** Set a real email address here when ready to automatically show an Email pill in the footer */
-  email: undefined as string | undefined,
+  /** Single centralized email configuration */
+  email: "a.dahal2007@gmail.com" as string,
+  emailSubject: "Let's build something together",
   contactDestination: "#contact",
   footer: {
     marker: "LET'S CONNECT",

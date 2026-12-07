@@ -86,6 +86,7 @@ export function setupFooterAnimations(
     const headlineLines = footerEl.querySelectorAll(".footer-headline-line");
     const supportingCopy = footerEl.querySelector(".footer-copy");
     const clockCards = footerEl.querySelectorAll(".footer-clock-card");
+    const emailBubble = footerEl.querySelector(".footer-email-bubble");
     const socialPills = footerEl.querySelectorAll(".footer-social-pill");
     const backToTop = footerEl.querySelector(".footer-back-top");
     const signatureName = footerEl.querySelector(".footer-big-name");
@@ -132,6 +133,14 @@ export function setupFooterAnimations(
           stagger: 0.08,
         },
         0.16
+      );
+    }
+
+    if (emailBubble) {
+      tl.from(
+        emailBubble,
+        { opacity: 0, y: 18, scale: 0.96, duration: 0.56, ease: "power3.out" },
+        0.28
       );
     }
 

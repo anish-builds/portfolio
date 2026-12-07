@@ -8,7 +8,7 @@ import { AboutHeading } from "./AboutHeading";
 import { AboutIntroduction } from "./AboutIntroduction";
 import { AboutPortraitStage } from "./AboutPortraitStage";
 import { HandwrittenAnnotation } from "./HandwrittenAnnotation";
-import { SpeechBubble } from "./SpeechBubble";
+import { InteractiveSpeechBubble } from "./InteractiveSpeechBubble";
 import { AboutPrinciples } from "./AboutPrinciples";
 import { setupAboutAnimations } from "./AboutAnimations";
 import type { AboutPointerState } from "./AboutOrbit";
@@ -121,14 +121,19 @@ export function AboutSection({ reducedMotionFallback = false }: AboutSectionProp
         <AboutIntroduction />
       </div>
 
-      {/* Center-Right ASCII Portrait Stage Anchor + Handwritten Annotation & Speech Bubble */}
+      {/* Center-Right ASCII Portrait Stage Anchor + Handwritten Annotation & Interactive Speech Bubble */}
       <AboutPortraitStage
         isMobile={isMobile}
         reducedMotion={reducedMotion}
         renderStaticFallback={reducedMotionFallback}
       >
         <HandwrittenAnnotation reducedMotion={reducedMotion} />
-        <SpeechBubble reducedMotion={reducedMotion} />
+        <InteractiveSpeechBubble
+          reducedMotion={reducedMotion}
+          onInteract={() => {
+            pointerRef.current.pulse = 1;
+          }}
+        />
       </AboutPortraitStage>
 
       {/* Bottom Three Editorial Principle Columns */}

@@ -16,6 +16,10 @@ import { HeroNav } from "./HeroNav";
 import { HeroTypography } from "./HeroTypography";
 import { HeroRightPanel } from "./HeroRightPanel";
 import { HeroBottomLeft } from "./HeroBottomLeft";
+import {
+  hasLoaderCompleted,
+  LOADER_REVEAL_EVENT,
+} from "@/components/loader/LoaderTransition";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -89,16 +93,39 @@ export function Hero({ sharedCursorRef }: HeroProps) {
     cursorRef.current.touchBurstNonce += 1;
   };
 
-  // Choreographed GSAP entrance timeline + coordinated ScrollTrigger hero exit
+  // Choreographed GSAP entrance timeline synchronized with Loader -> Hero reveal
   useEffect(() => {
     const el = heroRef.current;
     if (!el || reducedMotion) return;
 
+    let revealStarted = false;
+    let fallbackTimer: number | null = null;
+    let onLoaderReveal: (() => void) | null = null;
+
     const ctx = gsap.context(() => {
+      const shouldWaitForLoader = !hasLoaderCompleted();
       const tl = gsap.timeline({
         defaults: { ease: "power3.out" },
-        delay: 0.15,
+        paused: shouldWaitForLoader,
+        delay: shouldWaitForLoader ? 0 : 0.1,
       });
+
+      const playHeroEntrance = () => {
+        if (revealStarted) return;
+        revealStarted = true;
+        tl.play(0);
+      };
+
+      if (shouldWaitForLoader) {
+        onLoaderReveal = () => playHeroEntrance();
+        window.addEventListener(LOADER_REVEAL_EVENT, onLoaderReveal, {
+          once: true,
+        });
+        // Generous failure-only safety fallback so Hero always reveals even if loader is bypassed
+        fallbackTimer = window.setTimeout(playHeroEntrance, 9000);
+      } else {
+        revealStarted = true;
+      }
 
       tl.from(".hero-grid-line-v", {
         scaleY: 0,
@@ -196,7 +223,15 @@ export function Hero({ sharedCursorRef }: HeroProps) {
         );
     }, heroRef);
 
-    return () => ctx.revert();
+    return () => {
+      if (onLoaderReveal) {
+        window.removeEventListener(LOADER_REVEAL_EVENT, onLoaderReveal);
+      }
+      if (fallbackTimer !== null) {
+        window.clearTimeout(fallbackTimer);
+      }
+      ctx.revert();
+    };
   }, [reducedMotion]);
 
   return (

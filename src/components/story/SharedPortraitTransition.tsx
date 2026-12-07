@@ -9,8 +9,8 @@ import { PARALLAX_INTENSITY } from "@/lib/HeroParallax";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Dense-to-light monospace character ramp for high-detail facial & sunglasses reconstruction
-const ASCII_RAMP = "@#%8&S?*+=:. ";
+// Dense-to-light monospace character ramp matching exact tonal weight
+const ASCII_RAMP = "@#%8&S$?*+=:;. ";
 
 interface CachedGlyph {
   nx: number; // normalized [0, 1] across portrait image width
@@ -19,9 +19,27 @@ interface CachedGlyph {
   lum: number;
   alpha: number;
   isCobalt: boolean;
+  isFaceRegion: boolean;
   seed: number;
   offsetX: number;
   offsetY: number;
+}
+
+interface PortraitHoverSpark {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  size: number;
+}
+
+function mapPortraitLuminance(r: number, g: number, b: number): number {
+  const raw = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  const gamma = Math.pow(Math.max(0, Math.min(1, raw)), 0.9);
+  const contrasted = (gamma - 0.48) * 1.24 + 0.48;
+  return Math.max(0, Math.min(1, contrasted));
 }
 
 interface SharedPortraitTransitionProps {
@@ -58,6 +76,7 @@ export function SharedPortraitTransition({
 
   const imgSourceRef = useRef<HTMLImageElement | null>(null);
   const glyphsRef = useRef<CachedGlyph[]>([]);
+  const sparksRef = useRef<PortraitHoverSpark[]>([]);
   const gridMetaRef = useRef({ cols: 0, rows: 0, width: 0, height: 0, dpr: 1 });
 
   // High-frequency animation refs (zero React state updates per scroll/frame)
@@ -69,6 +88,7 @@ export function SharedPortraitTransition({
     localX: -999,
     localY: -999,
     localInside: false,
+    lastSparkMs: 0,
     parallaxX: 0,
     parallaxY: 0,
   });
@@ -83,10 +103,11 @@ export function SharedPortraitTransition({
     const buildNormalizedGrid = () => {
       if (!img.complete || img.naturalWidth === 0) return;
 
-      // High detail on desktop so face & sunglasses are sharp even when cropped smaller in About
-      const cols = isMobile ? 64 : 92;
+      // High-detail character resolution: ~136 cols desktop, ~84 cols mobile so
+      // sunglasses, hairstyle, nose, jawline, and facial proportions stay unmistakably recognizable
+      const cols = isMobile ? 84 : 136;
       const aspect = img.naturalWidth / img.naturalHeight; // 1298 / 1212
-      const rows = Math.round(cols / (aspect * 1.15));
+      const rows = Math.round(cols / (aspect * 1.12));
 
       const offscreen = document.createElement("canvas");
       offscreen.width = cols;
@@ -94,6 +115,8 @@ export function SharedPortraitTransition({
       const octx = offscreen.getContext("2d", { willReadFrequently: true });
       if (!octx) return;
 
+      octx.imageSmoothingEnabled = true;
+      octx.imageSmoothingQuality = "high";
       octx.clearRect(0, 0, cols, rows);
       octx.drawImage(img, 0, 0, cols, rows);
 
@@ -106,14 +129,9 @@ export function SharedPortraitTransition({
           const idx = (r * cols + c) * 4;
           const alphaByte = data[idx + 3];
           // Strict alpha silhouette mask — characters never appear outside the person
-          if (alphaByte < 38) continue;
+          if (alphaByte < 42) continue;
 
-          const red = data[idx];
-          const green = data[idx + 1];
-          const blue = data[idx + 2];
-
-          let lum = (0.299 * red + 0.587 * green + 0.114 * blue) / 255;
-          lum = Math.max(0, Math.min(1, (lum - 0.5) * 1.2 + 0.5));
+          const lum = mapPortraitLuminance(data[idx], data[idx + 1], data[idx + 2]);
 
           const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
           const seed = hash - Math.floor(hash);
@@ -126,7 +144,10 @@ export function SharedPortraitTransition({
 
           const nx = (c + 0.5) / cols;
           const ny = (r + 0.5) / rows;
-          const isCobalt = seed < 0.085 && lum > 0.14 && lum < 0.86;
+          // Keep facial region pure crisp monochrome for maximum identity accuracy;
+          // apply subtle cobalt accents only around hair edges & shoulders
+          const isFaceRegion = nx > 0.34 && nx < 0.66 && ny > 0.04 && ny < 0.44;
+          const isCobalt = !isFaceRegion && seed < 0.06 && lum > 0.16 && lum < 0.85;
 
           glyphs.push({
             nx,
@@ -135,6 +156,7 @@ export function SharedPortraitTransition({
             lum,
             alpha: alphaByte / 255,
             isCobalt,
+            isFaceRegion,
             seed,
             offsetX: 0,
             offsetY: 0,
@@ -326,15 +348,18 @@ export function SharedPortraitTransition({
       );
       const effectiveAscii = Math.max(scrollAscii, st.hoverBlend);
 
-      // Update underlying monochrome photo opacity cleanly
+      // Two-Layer Portrait Blend:
+      // - At Hero hover: keep ~48% photo for living-code portrait effect
+      // - At About arrival: keep ~32% original monochrome photograph underneath (~68% ASCII emphasis)
+      //   so facial structure, sunglasses, hairline, and nose remain unmistakably Anish
       if (imgRef.current) {
-        // At Hero hover: keep 46% photo for living-code portrait effect
-        // At About arrival: fade photo down to 10% so crisp pure ASCII portrait dominates while keeping sunglasses/face super recognizable
+        const hoverPhotoBoost =
+          !reducedMotion && st.localInside && scrollAscii > 0.5 ? 0.08 : 0;
         const photoFade =
           scrollAscii >= st.hoverBlend
-            ? 1 - scrollAscii * 0.9
-            : 1 - st.hoverBlend * 0.54;
-        imgRef.current.style.opacity = Math.max(0.08, photoFade).toFixed(3);
+            ? 1 - scrollAscii * 0.68 + hoverPhotoBoost
+            : 1 - st.hoverBlend * 0.52;
+        imgRef.current.style.opacity = Math.max(0.28, Math.min(1, photoFade)).toFixed(3);
       }
 
       // 4. Render ASCII canvas only when visible (effectiveAscii > 0.005)
@@ -374,7 +399,7 @@ export function SharedPortraitTransition({
               ctx.clearRect(0, 0, width, height);
 
               const cellW = width / Math.max(1, gridMetaRef.current.cols);
-              const fontSize = Math.max(5.5, Math.round(cellW * 1.24));
+              const fontSize = Math.max(4.5, Number((cellW * 1.24).toFixed(2)));
               ctx.font = `600 ${fontSize}px var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace`;
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
@@ -464,10 +489,8 @@ export function SharedPortraitTransition({
                     if (strength > 0.35 && strength < 0.8 && g.seed < 0.4) {
                       forceBlue = true;
                     }
-                    // On Hero hover, let photo peek slightly under cursor lens
-                    if (scrollAscii < 0.4) {
-                      localAlphaScale = 1 - strength * 0.45;
-                    }
+                    // Let the underlying photograph become slightly more visible near cursor
+                    localAlphaScale = 1 - strength * (scrollAscii < 0.4 ? 0.48 : 0.42);
                   }
                 }
 
@@ -480,10 +503,10 @@ export function SharedPortraitTransition({
                 if (finalAlpha <= 0.02) continue;
 
                 if (forceBlue) {
-                  ctx.fillStyle = `rgba(26, 70, 245, ${(finalAlpha * 0.94).toFixed(3)})`;
+                  ctx.fillStyle = `rgba(26, 70, 245, ${(finalAlpha * 0.88).toFixed(3)})`;
                 } else {
-                  const ink = Math.round(14 + g.lum * 116);
-                  const op = Math.min(1, finalAlpha * (1.02 - g.lum * 0.28));
+                  const ink = Math.round(12 + g.lum * 112);
+                  const op = Math.min(0.95, finalAlpha * (0.94 - g.lum * 0.34));
                   ctx.fillStyle = `rgba(${ink}, ${ink + 1}, ${ink + 4}, ${op.toFixed(3)})`;
                 }
 
@@ -492,6 +515,28 @@ export function SharedPortraitTransition({
                   gx + g.offsetX,
                   gy + g.offsetY
                 );
+              }
+
+              // Render delicate cobalt micro-sparks scattered around cursor during About portrait hover
+              const sparks = sparksRef.current;
+              if (sparks.length > 0) {
+                for (let sIdx = sparks.length - 1; sIdx >= 0; sIdx--) {
+                  const sp = sparks[sIdx];
+                  sp.x += sp.vx;
+                  sp.y += sp.vy;
+                  sp.vx *= 0.94;
+                  sp.vy *= 0.94;
+                  sp.life += 1;
+                  if (sp.life >= sp.maxLife) {
+                    sparks.splice(sIdx, 1);
+                    continue;
+                  }
+                  const alpha = (1 - sp.life / sp.maxLife) * 0.85 * effectiveAscii;
+                  ctx.fillStyle = `rgba(26, 70, 245, ${alpha.toFixed(3)})`;
+                  ctx.beginPath();
+                  ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                  ctx.fill();
+                }
               }
             }
           }
@@ -517,9 +562,32 @@ export function SharedPortraitTransition({
     const el = viewportBoxRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    animStateRef.current.localX = e.clientX - rect.left;
-    animStateRef.current.localY = e.clientY - rect.top;
+    const lx = e.clientX - rect.left;
+    const ly = e.clientY - rect.top;
+    animStateRef.current.localX = lx;
+    animStateRef.current.localY = ly;
     animStateRef.current.localInside = true;
+
+    // Scatter small cobalt particles around pointer when hovering over the About ASCII portrait
+    if (!reducedMotion && !isMobile && animStateRef.current.scrollProgress > 0.45) {
+      const now = performance.now();
+      if (now - animStateRef.current.lastSparkMs > 48 && sparksRef.current.length < 24) {
+        animStateRef.current.lastSparkMs = now;
+        for (let k = 0; k < 2; k++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 0.55 + Math.random() * 1.15;
+          sparksRef.current.push({
+            x: lx + (Math.random() - 0.5) * 14,
+            y: ly + (Math.random() - 0.5) * 14,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.25,
+            life: 0,
+            maxLife: 24 + Math.random() * 18,
+            size: 1.2 + Math.random() * 1.3,
+          });
+        }
+      }
+    }
   };
 
   const handlePointerLeave = () => {

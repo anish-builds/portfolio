@@ -4,6 +4,7 @@ import { useEffect, useState, type RefObject } from "react";
 import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 import type { CursorState } from "@/lib/CursorTracker";
+import { signalHeroSceneReady } from "@/components/loader/LoaderTransition";
 import { StudioEnvironment } from "./StudioEnvironment";
 import { OrbitalStructure } from "./OrbitalStructure";
 import { ChromeStar } from "./ChromeStar";
@@ -74,7 +75,11 @@ export function HeroBackgroundScene({
   const [webglReady, setWebglReady] = useState(true);
 
   useEffect(() => {
-    setWebglReady(detectWebGL());
+    const supported = detectWebGL();
+    setWebglReady(supported);
+    if (!supported) {
+      signalHeroSceneReady();
+    }
   }, []);
 
   if (!webglReady) {
@@ -90,6 +95,12 @@ export function HeroBackgroundScene({
         dpr={isMobile ? [1, 1.35] : [1, 2]}
         frameloop={isVisible ? "always" : "demand"}
         camera={{ position: [0, 0, 10], fov: 35, near: 0.1, far: 50 }}
+        onCreated={() => {
+          // Wait one animation frame after WebGL context creation so initial geometries & environment paint
+          requestAnimationFrame(() => {
+            signalHeroSceneReady();
+          });
+        }}
         gl={{
           antialias: true,
           alpha: true,
@@ -153,7 +164,11 @@ export function HeroBlurredEdgeScene({
   const [webglReady, setWebglReady] = useState(true);
 
   useEffect(() => {
-    setWebglReady(detectWebGL());
+    const supported = detectWebGL();
+    setWebglReady(supported);
+    if (!supported) {
+      signalHeroSceneReady();
+    }
   }, []);
 
   if (isMobile || !webglReady) return null;
