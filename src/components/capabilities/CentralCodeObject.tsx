@@ -10,6 +10,7 @@ interface CentralCodeObjectProps {
   ecosystemOffset: [number, number, number];
   centralProximityRef: RefObject<number>;
   transitionProgressRef: RefObject<number>;
+  capabilitiesExitRef?: RefObject<number>;
   reducedMotion: boolean;
   isMobile: boolean;
 }
@@ -96,6 +97,7 @@ export function CentralCodeObject({
   ecosystemOffset,
   centralProximityRef,
   transitionProgressRef,
+  capabilitiesExitRef,
   reducedMotion,
   isMobile,
 }: CentralCodeObjectProps) {
@@ -269,15 +271,16 @@ export function CentralCodeObject({
       dt
     );
 
-    // Background framing chrome ring: slow sculptural rotation + subtle counter-rotation on proximity
+    // Background framing chrome ring: expands & tilts horizontally as Capabilities morphs into Selected Work
     if (ringGroupRef.current) {
+      const exitMorph = reducedMotion ? 0 : (capabilitiesExitRef?.current ?? 0);
       const counterZ = -THREE.MathUtils.clamp(worldCursorX, -1.5, 1.5) * 0.14 * prox;
       const counterY = -THREE.MathUtils.clamp(worldCursorX, -1.5, 1.5) * 0.12 * prox;
       const idleRotZ = reducedMotion ? 0 : t * 0.14;
 
       ringGroupRef.current.rotation.x = dampLerp(
         ringGroupRef.current.rotation.x,
-        0.62 + ptr.y * 0.1,
+        0.62 + exitMorph * 0.72 + ptr.y * 0.1,
         3.2,
         dt
       );
@@ -288,6 +291,9 @@ export function CentralCodeObject({
         dt
       );
       ringGroupRef.current.rotation.z = idleRotZ + counterZ;
+      ringGroupRef.current.scale.setScalar(
+        dampLerp(ringGroupRef.current.scale.x, 1 + exitMorph * 0.42, 4.0, dt)
+      );
     }
   });
 

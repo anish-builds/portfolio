@@ -17,6 +17,7 @@ import {
 interface TechnologySceneProps {
   pointerRef: RefObject<{ x: number; y: number; active: boolean }>;
   transitionProgressRef: RefObject<number>;
+  capabilitiesExitRef?: RefObject<number>;
   activeCategory: CapabilityCategoryId | null;
   selectedTech: TechTileSpec | null;
   isVisible: boolean;
@@ -31,6 +32,7 @@ interface TechnologySceneProps {
 export function TechnologyScene({
   pointerRef,
   transitionProgressRef,
+  capabilitiesExitRef,
   activeCategory,
   selectedTech,
   isVisible,
@@ -148,6 +150,7 @@ export function TechnologyScene({
             hoveredTileRef={hoveredTileRef}
             clickBurstRef={clickBurstRef}
             transitionProgressRef={transitionProgressRef}
+            capabilitiesExitRef={capabilitiesExitRef}
             reducedMotion={reducedMotion}
             isMobile={isMobile}
             onSelect={onSelectTech}
@@ -161,6 +164,7 @@ export function TechnologyScene({
           ecosystemOffset={ecosystemOffset}
           centralProximityRef={centralProximityRef}
           transitionProgressRef={transitionProgressRef}
+          capabilitiesExitRef={capabilitiesExitRef}
           reducedMotion={reducedMotion}
           isMobile={isMobile}
         />

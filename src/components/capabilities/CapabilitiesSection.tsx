@@ -17,9 +17,13 @@ const TechnologyScene = dynamic(
 
 interface CapabilitiesSectionProps {
   aboutExitRef?: RefObject<number>;
+  capabilitiesExitRef?: RefObject<number>;
 }
 
-export function CapabilitiesSection({ aboutExitRef }: CapabilitiesSectionProps) {
+export function CapabilitiesSection({
+  aboutExitRef,
+  capabilitiesExitRef,
+}: CapabilitiesSectionProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const pointerRef = useRef({ x: 0, y: 0, active: false });
   const transitionProgressRef = useRef(0);
@@ -188,6 +192,7 @@ export function CapabilitiesSection({ aboutExitRef }: CapabilitiesSectionProps) 
           <TechnologyScene
             pointerRef={pointerRef}
             transitionProgressRef={transitionProgressRef}
+            capabilitiesExitRef={capabilitiesExitRef}
             activeCategory={activeCategory}
             selectedTech={selectedTech}
             isVisible={isVisible}

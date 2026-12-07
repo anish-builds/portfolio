@@ -16,6 +16,7 @@ interface TechnologyTileProps {
   hoveredTileRef: RefObject<{ id: string | null; x: number; y: number; z: number }>;
   clickBurstRef: RefObject<{ x: number; y: number; z: number; nonce: number }>;
   transitionProgressRef: RefObject<number>;
+  capabilitiesExitRef?: RefObject<number>;
   reducedMotion: boolean;
   isMobile: boolean;
   onSelect: (spec: TechTileSpec) => void;
@@ -101,6 +102,7 @@ export function TechnologyTile({
   hoveredTileRef,
   clickBurstRef,
   transitionProgressRef,
+  capabilitiesExitRef,
   reducedMotion,
   isMobile,
   onSelect,
@@ -256,8 +258,14 @@ export function TechnologyTile({
       }
     }
 
-    const targetX = startX + floatX + magPullX + hoverPullX + neighborPushX;
-    const targetY = startY + floatY + magPullY + hoverPullY + neighborPushY;
+    // Stage A & B: Capabilities -> Selected Work inward pull & dissolution into particles
+    const exitProgress = reducedMotion ? 0 : (capabilitiesExitRef?.current ?? 0);
+    const exitCollapse = Math.max(0, Math.min(1, exitProgress / 0.58));
+    const exitScaleFactor = Math.max(0, 1 - exitCollapse * 0.85);
+    const inwardPull = 1 - exitCollapse * 0.55;
+
+    const targetX = (startX + floatX + magPullX + hoverPullX + neighborPushX) * inwardPull;
+    const targetY = (startY + floatY + magPullY + hoverPullY + neighborPushY) * inwardPull - exitCollapse * 0.45;
     const targetZ = startZ + magLiftZ + hoverPullZ;
 
     // Damped spring physics for organic physical motion
@@ -299,12 +307,12 @@ export function TechnologyTile({
     const isProminent = isSelected || (!anySelected && isCategoryHighlighted);
     const dimScale = isProminent ? 1 : 0.86;
     const focusScale = isSelected ? 1.2 : hovered ? 1.09 : 1 + magneticEase * 0.04;
-    const targetScale = spec.scale * eased * dimScale * focusScale;
+    const targetScale = spec.scale * eased * dimScale * focusScale * exitScaleFactor;
     group.scale.setScalar(
       dampLerp(group.scale.x, Math.max(0.001, targetScale), 7.5, dt)
     );
 
-    const targetOpacity = isProminent ? 0.98 * eased : 0.45 * eased;
+    const targetOpacity = (isProminent ? 0.98 * eased : 0.45 * eased) * exitScaleFactor;
     faceMat.opacity = dampLerp(faceMat.opacity, targetOpacity, 6.0, dt);
 
     const targetEnv = hovered || isSelected ? 2.5 : 1.75 + magneticEase * 0.55;

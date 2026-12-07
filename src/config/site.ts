@@ -74,5 +74,16 @@ export const siteConfig = {
       label: "Anish Dahal on LinkedIn",
     },
   ] as SocialLink[],
+  /** Set a real email address here when ready to automatically show an Email pill in the footer */
+  email: undefined as string | undefined,
   contactDestination: "#contact",
+  footer: {
+    marker: "LET'S CONNECT",
+    headlineLine1: "Based in Nepal.",
+    headlineLine2: "Working everywhere.",
+    supportingCopy:
+      "Open to collaborations, freelance projects and exciting opportunities.",
+    tagline: "DEVELOPER. BUILDER. LEARNER.",
+    signatureName: "ANISH DAHAL",
+  },
 } as const;
