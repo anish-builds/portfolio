@@ -1,3 +1,16 @@
+export type ProjectDemoAccount = {
+  role: string;
+  email?: string;
+  href?: string;
+  linkLabel?: string;
+};
+
+export type ProjectDemoInfo = {
+  title: string;
+  password: string;
+  accounts: ProjectDemoAccount[];
+};
+
 export type Project = {
   id: string;
   indexLabel: string;
@@ -10,6 +23,8 @@ export type Project = {
   temporary: boolean;
   /** Abstract visual variant for the temporary chrome-and-cobalt placeholder art */
   placeholderStyle: "chrome-wave" | "cobalt-ribbon" | "glass-prism" | "orbital-mesh";
+  /** Optional interactive live demo credentials shown inside ProjectInfoPanel after clicking */
+  demoInfo?: ProjectDemoInfo;
 };
 
 /**
@@ -23,13 +38,30 @@ export const PROJECTS: [Project, Project, Project, Project] = [
   {
     id: "01",
     indexLabel: "01 / 04",
-    title: "Project 01",
-    description: "Project details will be added.",
-    technologies: ["Python", "Django", "Linux"],
+    title: "GYM OS",
+    description: "Fitness business operations platform.",
+    technologies: ["Web App", "Fitness OS", "Vercel"],
+    previewImage: "/images/projects/gym-os.jpg",
     githubUrl: "https://github.com/anish-builds",
-    liveUrl: "/project-preview/01",
-    temporary: true,
+    liveUrl: "https://gym-os-one-gamma.vercel.app/login",
+    temporary: false,
     placeholderStyle: "chrome-wave",
+    demoInfo: {
+      title: "Live Demo Credentials",
+      password: "IronPulse@2026!",
+      accounts: [
+        { role: "Gym Owner (Full Dashboard)", email: "owner@ironpulse.demo" },
+        { role: "Branch Manager (Kathmandu)", email: "manager.ktm@ironpulse.demo" },
+        { role: "Front Desk / Reception", email: "reception.ktm@ironpulse.demo" },
+        { role: "Trainer", email: "trainer@ironpulse.demo" },
+        { role: "Member Portal", email: "member@ironpulse.demo" },
+        {
+          role: "Public Gym Website",
+          href: "https://gym-os-one-gamma.vercel.app/sites/ironpulse-fitness",
+          linkLabel: "/sites/ironpulse-fitness",
+        },
+      ],
+    },
   },
   {
     id: "02",

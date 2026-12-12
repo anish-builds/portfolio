@@ -220,15 +220,16 @@ function createBrowserCardTexture(
     // Subtle URL pill in top bar
     ctx.fillStyle = "rgba(17,17,22,0.05)";
     ctx.beginPath();
-    ctx.roundRect(118, 13, 340, 26, 13);
+    ctx.roundRect(118, 13, 380, 26, 13);
     ctx.fill();
     ctx.fillStyle = "#6c707a";
     ctx.font = '500 13px "Geist Mono", ui-monospace, monospace';
-    ctx.fillText(
-      project.temporary ? `preview / project-${project.id}` : project.liveUrl ?? project.title,
-      136,
-      30
-    );
+    const rawUrlLabel = project.temporary
+      ? `preview / project-${project.id}`
+      : (project.liveUrl ?? project.title).replace(/^https?:\/\//, "");
+    const urlLabel =
+      rawUrlLabel.length > 38 ? `${rawUrlLabel.slice(0, 35)}...` : rawUrlLabel;
+    ctx.fillText(urlLabel, 136, 30);
 
     // 3. Large preview viewport
     const vx = 26;
@@ -241,7 +242,21 @@ function createBrowserCardTexture(
       ctx.beginPath();
       ctx.roundRect(vx, vy, vw, vh, 14);
       ctx.clip();
-      ctx.drawImage(previewImg, vx, vy, vw, vh);
+      // Object-cover scaling so real screenshots never look squished or stretched
+      const imgAspect = previewImg.naturalWidth / previewImg.naturalHeight;
+      const boxAspect = vw / vh;
+      let sx = 0;
+      let sy = 0;
+      let sw = previewImg.naturalWidth;
+      let sh = previewImg.naturalHeight;
+      if (imgAspect > boxAspect) {
+        sw = previewImg.naturalHeight * boxAspect;
+        sx = (previewImg.naturalWidth - sw) * 0.5;
+      } else {
+        sh = previewImg.naturalWidth / boxAspect;
+        sy = (previewImg.naturalHeight - sh) * 0.42;
+      }
+      ctx.drawImage(previewImg, sx, sy, sw, sh, vx, vy, vw, vh);
       ctx.restore();
     } else {
       drawAbstractPlaceholderArt(ctx, project.placeholderStyle, vx, vy, vw, vh);
